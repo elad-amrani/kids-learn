@@ -115,13 +115,14 @@ function getSessionCards() {
   const newOnes  = LETTERS.filter(l => !cards[l.id]?.introduced).slice(0, slots);
   const pool     = [...active, ...newOnes];
 
-  // Only return cards that are due today (or newly introduced)
+  // Cards due today or newly introduced
   const due = pool.filter(l => {
     const c = cards[l.id];
     return !c?.introduced || c.dueDate <= now;
   });
 
-  return shuffle(due);
+  // If nothing is due, fall back to the full active pool for extra practice
+  return shuffle(due.length > 0 ? due : pool);
 }
 
 function shuffle(arr) {
@@ -252,36 +253,31 @@ function makeChoices(choices, target, showPhonetic) {
 
   choices.forEach(letter => {
     const btn = document.createElement('button');
-    btn.className = 'choice-btn';
+    btn.className  = 'choice-btn';
     btn.dataset.id = letter.id;
-
-    if (showPhonetic) {
-      // Phonetic label + separate preview speaker
-      const label = document.createElement('span');
-      label.className   = 'choice-label';
-      label.textContent = letter.phonetic;
-
-      const speaker = document.createElement('span');
-      speaker.className   = 'choice-speaker';
-      speaker.textContent = '🔊';
-      speaker.title       = 'Hear this sound';
-      speaker.addEventListener('click', e => {
-        e.stopPropagation(); // don't trigger answer
-        playLetter(letter);
-      });
-
-      btn.appendChild(label);
-      btn.appendChild(speaker);
-    } else {
-      btn.textContent = letter.id;
-    }
-
+    btn.textContent = showPhonetic ? letter.phonetic : letter.id;
     btn.addEventListener('click', () => {
       if (answered) return;
       handleAnswer(btn, letter.id === target.id);
     });
 
-    grid.appendChild(btn);
+    if (showPhonetic) {
+      // Wrap button + standalone speaker in a container
+      const wrap = document.createElement('div');
+      wrap.className = 'choice-wrap';
+
+      const speaker = document.createElement('button');
+      speaker.className   = 'speaker-btn';
+      speaker.textContent = '🔊';
+      speaker.title       = 'Hear this sound';
+      speaker.addEventListener('click', () => playLetter(letter));
+
+      wrap.appendChild(btn);
+      wrap.appendChild(speaker);
+      grid.appendChild(wrap);
+    } else {
+      grid.appendChild(btn);
+    }
   });
 
   return grid;
@@ -294,7 +290,7 @@ function handleAnswer(btn, correct) {
   answered = true;
 
   // Disable all buttons
-  document.querySelectorAll('.choice-btn').forEach(b => { b.disabled = true; });
+  document.querySelectorAll('.choice-btn, .speaker-btn').forEach(b => { b.disabled = true; });
 
   if (correct) {
     btn.classList.add('correct');

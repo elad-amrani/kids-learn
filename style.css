@@ -129,27 +129,46 @@ body {
 
 .choice-btn:disabled { cursor: default; }
 
-/* Layout for phonetic choices (letter-to-sound mode) */
-.choice-btn .choice-label {
-  display: block;
-  font-size: 2.4rem;
-  line-height: 1;
+/* Wrapper for phonetic choice + standalone speaker (letter-to-sound mode) */
+.choice-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
-.choice-btn .choice-speaker {
-  display: block;
-  font-size: 1.2rem;
-  margin-top: 6px;
-  opacity: 0.75;
+.choice-wrap .choice-btn {
+  flex: 1;
+}
+
+.speaker-btn {
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.25);
+  font-size: 1.5rem;
   cursor: pointer;
+  backdrop-filter: blur(4px);
+  transition: transform 0.1s, background 0.1s;
 }
 
-.choice-btn .choice-speaker:hover { opacity: 1; }
+.speaker-btn:hover  { background: rgba(255, 255, 255, 0.5); }
+.speaker-btn:active { transform: scale(0.92); }
+.speaker-btn:disabled { opacity: 0.35; cursor: default; }
 
-.choice-btn:nth-child(1) { background: #ff7675; }
-.choice-btn:nth-child(2) { background: #4facfe; }
-.choice-btn:nth-child(3) { background: #43d08a; }
-.choice-btn:nth-child(4) { background: #fdd835; color: #555; }
+/* sound-to-letter mode: buttons are direct children of .choices */
+.choices > .choice-btn:nth-child(1),
+.choices > .choice-wrap:nth-child(1) .choice-btn { background: #ff7675; }
+
+.choices > .choice-btn:nth-child(2),
+.choices > .choice-wrap:nth-child(2) .choice-btn { background: #4facfe; }
+
+.choices > .choice-btn:nth-child(3),
+.choices > .choice-wrap:nth-child(3) .choice-btn { background: #43d08a; }
+
+.choices > .choice-btn:nth-child(4),
+.choices > .choice-wrap:nth-child(4) .choice-btn { background: #fdd835; color: #555; }
 
 /* Feedback states */
 .choice-btn.correct {
