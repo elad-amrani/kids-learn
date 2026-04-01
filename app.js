@@ -1,48 +1,56 @@
 // ─────────────────────────────────────────────────────────────
 // LETTER DATA
-// phonetic = display text in choice buttons
-// speakAs  = text fed to TTS to produce the phoneme sound
+// phonetic  = display text in choice buttons
+// audioFile = pre-recorded MP3 in sounds/
 // ─────────────────────────────────────────────────────────────
 const LETTERS = [
-  { id: 'A', phonetic: 'ah',   speakAs: 'aah'   },
-  { id: 'B', phonetic: 'buh',  speakAs: 'buh'   },
-  { id: 'C', phonetic: 'kuh',  speakAs: 'kuh'   },
-  { id: 'D', phonetic: 'duh',  speakAs: 'duh'   },
-  { id: 'E', phonetic: 'eh',   speakAs: 'eh'    },
-  { id: 'F', phonetic: 'fff',  speakAs: 'ffuh'  },
-  { id: 'G', phonetic: 'guh',  speakAs: 'guh'   },
-  { id: 'H', phonetic: 'huh',  speakAs: 'huh'   },
-  { id: 'I', phonetic: 'ih',   speakAs: 'ih'    },
-  { id: 'J', phonetic: 'juh',  speakAs: 'juh'   },
-  { id: 'K', phonetic: 'kuh',  speakAs: 'kuh'   },
-  { id: 'L', phonetic: 'luh',  speakAs: 'luh'   },
-  { id: 'M', phonetic: 'muh',  speakAs: 'muh'   },
-  { id: 'N', phonetic: 'nuh',  speakAs: 'nuh'   },
-  { id: 'O', phonetic: 'oh',   speakAs: 'oh'    },
-  { id: 'P', phonetic: 'puh',  speakAs: 'puh'   },
-  { id: 'Q', phonetic: 'kwuh', speakAs: 'kwuh'  },
-  { id: 'R', phonetic: 'ruh',  speakAs: 'ruh'   },
-  { id: 'S', phonetic: 'sss',  speakAs: 'sss'   },
-  { id: 'T', phonetic: 'tuh',  speakAs: 'tuh'   },
-  { id: 'U', phonetic: 'uh',   speakAs: 'uh'    },
-  { id: 'V', phonetic: 'vuh',  speakAs: 'vuh'   },
-  { id: 'W', phonetic: 'wuh',  speakAs: 'wuh'   },
-  { id: 'X', phonetic: 'ks',   speakAs: 'ks'    },
-  { id: 'Y', phonetic: 'yuh',  speakAs: 'yuh'   },
-  { id: 'Z', phonetic: 'zzz',  speakAs: 'zzz'   },
+  { id: 'A', phonetic: 'ah',   audioFile: 'a.mp3'  },
+  { id: 'B', phonetic: 'buh',  audioFile: 'b.mp3'  },
+  { id: 'C', phonetic: 'kuh',  audioFile: 'ck.mp3' },
+  { id: 'D', phonetic: 'duh',  audioFile: 'd.mp3'  },
+  { id: 'E', phonetic: 'eh',   audioFile: 'e.mp3'  },
+  { id: 'F', phonetic: 'fuh',  audioFile: 'f.mp3'  },
+  { id: 'G', phonetic: 'guh',  audioFile: 'g.mp3'  },
+  { id: 'H', phonetic: 'huh',  audioFile: 'h.mp3'  },
+  { id: 'I', phonetic: 'ih',   audioFile: 'i.mp3'  },
+  { id: 'J', phonetic: 'juh',  audioFile: 'j.mp3'  },
+  { id: 'K', phonetic: 'kuh',  audioFile: 'ck.mp3' },
+  { id: 'L', phonetic: 'luh',  audioFile: 'l.mp3'  },
+  { id: 'M', phonetic: 'muh',  audioFile: 'm.mp3'  },
+  { id: 'N', phonetic: 'nuh',  audioFile: 'n.mp3'  },
+  { id: 'O', phonetic: 'oh',   audioFile: 'o.mp3'  },
+  { id: 'P', phonetic: 'puh',  audioFile: 'p.mp3'  },
+  { id: 'Q', phonetic: 'kwuh', audioFile: 'qu.mp3' },
+  { id: 'R', phonetic: 'ruh',  audioFile: 'r.mp3'  },
+  { id: 'S', phonetic: 'suh',  audioFile: 's.mp3'  },
+  { id: 'T', phonetic: 'tuh',  audioFile: 't.mp3'  },
+  { id: 'U', phonetic: 'uh',   audioFile: 'u.mp3'  },
+  { id: 'V', phonetic: 'vuh',  audioFile: 'v.mp3'  },
+  { id: 'W', phonetic: 'wuh',  audioFile: 'w.mp3'  },
+  { id: 'X', phonetic: 'ks',   audioFile: 'x.mp3'  },
+  { id: 'Y', phonetic: 'yuh',  audioFile: 'y.mp3'  },
+  { id: 'Z', phonetic: 'zuh',  audioFile: 'z.mp3'  },
 ];
 
 // ─────────────────────────────────────────────────────────────
-// SPEECH
+// AUDIO
 // ─────────────────────────────────────────────────────────────
-function speak(text, rate = 0.75) {
-  if (!window.speechSynthesis) return;
-  window.speechSynthesis.cancel();
-  const utt = new SpeechSynthesisUtterance(text);
-  utt.rate  = rate;
-  utt.pitch = 1.1;
-  window.speechSynthesis.speak(utt);
+let currentAudio = null;
+
+function playSound(filename) {
+  if (currentAudio) {
+    currentAudio.pause();
+    currentAudio.currentTime = 0;
+  }
+  const audio = new Audio(`sounds/${filename}`);
+  currentAudio = audio;
+  audio.play().catch(() => {});
+  return audio;
 }
+
+function playLetter(letter) { playSound(letter.audioFile); }
+function playCorrect()      { playSound('correct.mp3'); }
+function playWrong()        { playSound('incorrect.mp3'); }
 
 // ─────────────────────────────────────────────────────────────
 // SPACED REPETITION  (simplified SM-2)
@@ -87,24 +95,33 @@ function updateCard(letterId, correct) {
 }
 
 // ─────────────────────────────────────────────────────────────
-// SESSION  (due reviews + new introductions)
+// SESSION  (active pool of 4 letters)
 // ─────────────────────────────────────────────────────────────
-const NEW_PER_SESSION = 4;   // new letters to introduce per session
-const MAX_SESSION     = 12;  // cap total cards per session
+const ACTIVE_POOL_SIZE  = 4;   // max letters in play at once
+const GRADUATE_INTERVAL = 6;   // days — letter "graduates" after 2 correct answers
 
 function getSessionCards() {
   const cards = loadCards();
   const now   = Date.now();
 
-  const due = LETTERS.filter(l => {
+  // Letters currently being learned (introduced but not yet graduated)
+  const active = LETTERS.filter(l => {
     const c = cards[l.id];
-    return c?.introduced && c.dueDate <= now;
-  }).sort((a, b) => cards[a.id].dueDate - cards[b.id].dueDate);
+    return c?.introduced && c.interval < GRADUATE_INTERVAL;
+  });
 
-  const fresh = LETTERS.filter(l => !cards[l.id]?.introduced);
+  // Fill empty slots with new letters (in alphabet order)
+  const slots    = Math.max(0, ACTIVE_POOL_SIZE - active.length);
+  const newOnes  = LETTERS.filter(l => !cards[l.id]?.introduced).slice(0, slots);
+  const pool     = [...active, ...newOnes];
 
-  const session = [...due, ...fresh.slice(0, NEW_PER_SESSION)];
-  return shuffle(session).slice(0, MAX_SESSION);
+  // Only return cards that are due today (or newly introduced)
+  const due = pool.filter(l => {
+    const c = cards[l.id];
+    return !c?.introduced || c.dueDate <= now;
+  });
+
+  return shuffle(due);
 }
 
 function shuffle(arr) {
@@ -209,12 +226,12 @@ function renderSoundToLetter(container) {
   icon.className  = 'sound-icon';
   icon.textContent = '🔊';
   icon.title      = 'Tap to hear again';
-  icon.addEventListener('click', () => speak(target.speakAs));
+  icon.addEventListener('click', () => playLetter(target));
   card.appendChild(icon);
   container.appendChild(card);
 
   // Auto-play after a short delay
-  setTimeout(() => speak(target.speakAs), 400);
+  setTimeout(() => playLetter(target), 400);
 
   container.appendChild(makeChoices(choices, target, /* showPhonetic */ false));
 }
@@ -235,16 +252,32 @@ function makeChoices(choices, target, showPhonetic) {
 
   choices.forEach(letter => {
     const btn = document.createElement('button');
-    btn.className    = 'choice-btn';
-    btn.textContent  = showPhonetic ? letter.phonetic : letter.id;
-    btn.dataset.id   = letter.id;
+    btn.className = 'choice-btn';
+    btn.dataset.id = letter.id;
+
+    if (showPhonetic) {
+      // Phonetic label + separate preview speaker
+      const label = document.createElement('span');
+      label.className   = 'choice-label';
+      label.textContent = letter.phonetic;
+
+      const speaker = document.createElement('span');
+      speaker.className   = 'choice-speaker';
+      speaker.textContent = '🔊';
+      speaker.title       = 'Hear this sound';
+      speaker.addEventListener('click', e => {
+        e.stopPropagation(); // don't trigger answer
+        playLetter(letter);
+      });
+
+      btn.appendChild(label);
+      btn.appendChild(speaker);
+    } else {
+      btn.textContent = letter.id;
+    }
 
     btn.addEventListener('click', () => {
       if (answered) return;
-
-      // In letter-to-sound mode, play the tapped sound
-      if (showPhonetic) speak(letter.speakAs);
-
       handleAnswer(btn, letter.id === target.id);
     });
 
@@ -265,6 +298,7 @@ function handleAnswer(btn, correct) {
 
   if (correct) {
     btn.classList.add('correct');
+    playCorrect();
     streak++;
     sessionStars++;
     totalStars++;
@@ -279,6 +313,7 @@ function handleAnswer(btn, correct) {
     }
   } else {
     btn.classList.add('wrong');
+    playWrong();
     streak = 0;
     updateHeader();
 
@@ -350,4 +385,12 @@ function renderAllCaughtUp() {
 // ─────────────────────────────────────────────────────────────
 // START
 // ─────────────────────────────────────────────────────────────
-window.addEventListener('DOMContentLoaded', init);
+window.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('reset-btn').addEventListener('click', () => {
+    if (confirm('Reset all progress and stars?')) {
+      localStorage.clear();
+      init();
+    }
+  });
+  init();
+});

@@ -38,6 +38,19 @@ body {
   color: #555;
 }
 
+#reset-btn {
+  background: none;
+  border: none;
+  font-size: 1.3rem;
+  cursor: pointer;
+  opacity: 0.45;
+  padding: 4px 6px;
+  border-radius: 8px;
+  transition: opacity 0.15s;
+}
+
+#reset-btn:hover { opacity: 0.9; }
+
 /* ── Quiz area ───────────────────────────────────── */
 #quiz-area {
   flex: 1;
@@ -115,6 +128,23 @@ body {
 }
 
 .choice-btn:disabled { cursor: default; }
+
+/* Layout for phonetic choices (letter-to-sound mode) */
+.choice-btn .choice-label {
+  display: block;
+  font-size: 2.4rem;
+  line-height: 1;
+}
+
+.choice-btn .choice-speaker {
+  display: block;
+  font-size: 1.2rem;
+  margin-top: 6px;
+  opacity: 0.75;
+  cursor: pointer;
+}
+
+.choice-btn .choice-speaker:hover { opacity: 1; }
 
 .choice-btn:nth-child(1) { background: #ff7675; }
 .choice-btn:nth-child(2) { background: #4facfe; }
